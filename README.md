@@ -1,0 +1,264 @@
+# Early Prediction of Type 2 Diabetes Using Machine Learning
+
+A university machine learning project that predicts whether Japanese adults will develop type 2 diabetes within five years, using only information collected at a baseline health check-up. Three classification models (Logistic Regression, Random Forest and XGBoost) are trained and compared, with particular attention to the severe class imbalance in the data.
+
+> **Project status:** Planning complete; implementation not started. No results are reported yet.
+>
+> **⚠️ Dataset usage pending confirmation.** The NAGALA dataset was retracted from the Dryad repository on 15 November 2026 at the authors' request. Whether this project may continue using a previously downloaded copy is awaiting our teacher's decision. Until that decision is made, the dataset is **not** included in this repository and should not be redistributed. See [Dataset](#dataset).
+
+---
+
+## Table of contents
+
+1. [Background](#background)
+2. [Objectives](#objectives)
+3. [Dataset](#dataset)
+4. [Defining the five-year outcome](#defining-the-five-year-outcome)
+5. [Methodology](#methodology)
+6. [Models](#models)
+7. [Evaluation](#evaluation)
+8. [Workflow](#workflow)
+9. [Repository structure](#repository-structure)
+10. [Getting started](#getting-started)
+11. [Team and collaboration](#team-and-collaboration)
+12. [Limitations](#limitations)
+13. [Ethical considerations](#ethical-considerations)
+14. [References](#references)
+
+---
+
+## Background
+
+Type 2 diabetes develops gradually. Many people pass through a period in which risk factors such as excess body fat, fatty liver and rising blood glucose are already measurable, years before diagnosis. Identifying people at higher risk during this period could support earlier prevention.
+
+Routine health check-ups collect exactly this kind of information. This project asks whether machine learning models trained on baseline check-up data can identify people who go on to develop diabetes within a fixed five-year window, and which baseline factors the models rely on most.
+
+The project uses data from the NAGALA cohort, which was originally collected to study how different obesity phenotypes (general obesity, visceral fat obesity and ectopic fat obesity / fatty liver) relate to incident type 2 diabetes (Okamura et al., 2019). The original study used survival analysis; this project reframes the data as a **fixed-horizon binary classification** problem.
+
+## Objectives
+
+**Primary objective**
+
+Predict whether a participant will develop type 2 diabetes (as defined in the original study) within five years of their baseline examination, using only baseline demographic, lifestyle, anthropometric and laboratory information.
+
+**Secondary objectives**
+
+1. Compare Logistic Regression, Random Forest and XGBoost on the same data and evaluation protocol.
+2. Assess how class imbalance affects each model, and whether simple imbalance-handling methods improve the detection of positive cases.
+3. Identify the baseline factors most strongly associated with five-year diabetes risk in the models, and check whether they are consistent with existing medical knowledge.
+
+**Scope.** Findings apply only to the Japanese population represented in the dataset. The project does not aim to generalise to other populations, and the resulting models are **not** diagnostic tools.
+
+## Dataset
+
+| Item | Description |
+|---|---|
+| Name | NAGALA (NAfld in the Gifu Area, Longitudinal Analysis) |
+| Source | Murakami Memorial Hospital health check-up programme, Gifu, Japan |
+| Original publication | Okamura et al. (2019), *International Journal of Obesity* |
+| Repository | Dryad, https://doi.org/10.5061/dryad.8q0p192 |
+| Format | One Excel file (`Data set Int J Obesity.xlsx`) |
+| Size (preliminary inspection) | 15,464 participants × 31 columns |
+| Usage status | **Pending confirmation** (see below) |
+
+**Variables.** The file contains one row per participant with:
+
+- **Demographics:** sex, age
+- **Lifestyle:** alcohol intake, smoking status, exercise habit
+- **Body measurements:** weight, BMI, waist circumference, and derived obesity flags
+- **Liver:** fatty liver (ultrasound), ALT, AST, GGT
+- **Blood lipids:** HDL cholesterol, total cholesterol, triglycerides
+- **Glucose markers:** HbA1c, fasting plasma glucose
+- **Blood pressure:** systolic and diastolic
+- **Follow-up information:** follow-up duration (days) and an incident diabetes indicator
+
+**Known data issues** (identified during preliminary inspection; handled in the notebook):
+
+- The sex column header states `1: Men, 2: Women`, but the values are coded 0/1. The category counts match the number of men and women reported in the original paper, which indicates 1 = men and 0 = women.
+- Several laboratory values appear twice in different units (e.g. mg/dL and mmol/L).
+- The "Obesity phenotype 1–8" column contains values that do not match its label.
+- Some missing HDL values appear as zeros in the mmol/L column.
+- A small number of body measurements look physically implausible and need review.
+
+**Usage status.** The Dryad record states that the dataset was retracted at the authors' request, following the data-collecting institution's assessment that unrestricted public access should end to remain consistent with the research purpose described in the participants' consent materials. Our team downloaded the data before the retraction. Continued use for this coursework is awaiting our teacher's decision. Until then:
+
+- the data file is **not** committed to this repository;
+- the data must not be shared outside the project team;
+- this README will be updated once a decision is made.
+
+## Defining the five-year outcome
+
+The original dataset records whether diabetes developed at **any** point during follow-up, and follow-up length varies between participants. A five-year prediction target therefore has to be constructed. Five years is taken as **1,826 days**.
+
+| Group | Condition | Label |
+|---|---|---|
+| Positive | Developed diabetes, follow-up ≤ 1,826 days | 1 |
+| Negative | No diabetes, follow-up ≥ 1,827 days | 0 |
+| Negative | Developed diabetes, follow-up ≥ 1,827 days (diagnosed after year five) | 0 |
+| Excluded | No diabetes, follow-up ≤ 1,826 days | — |
+
+**Rationale**
+
+- **Excluded participants.** People without diabetes who were followed for five years or less cannot be confirmed as diabetes-free at five years, so they are removed. Our teacher approved this exclusion.
+- **Late diagnoses.** Participants diagnosed after year five had not been diagnosed at the five-year mark, so they are negative for a five-year question. Excluding them would remove some of the hardest cases and make the models look better than they are.
+- **Leakage prevention.** The follow-up duration and incident diabetes columns are used **only** to build the target. They are removed before modelling, together with the participant ID.
+
+**Assumption.** This definition assumes that, for participants who developed diabetes, follow-up duration is the time from baseline to diagnosis. That interpretation is consistent with the original study's use of hazard ratios and with later secondary analyses, but we have not found an explicit statement of it in an accessible source.
+
+Based on preliminary inspection, this definition leaves about 8,500 eligible participants, of whom roughly 2% are positive. Exact counts are recalculated in the notebook.
+
+## Methodology
+
+The project follows a standard supervised learning workflow, designed to keep the test data completely separate from every modelling decision.
+
+1. **Data understanding:** document every column, its meaning and its role (feature, target-related, identifier, redundant or unclear).
+2. **Target construction:** apply the five-year rules above.
+3. **Data cleaning:** rename columns, correct the sex coding, remove redundant units and derived flags, and review implausible values. Every change is recorded with a reason.
+4. **Missing values:** identify explicit and hidden missing values. Imputation happens later, inside the pipeline.
+5. **Exploratory data analysis:** examine class balance, feature distributions, differences between outcome groups and correlations between features. We also compare included and excluded participants to check for selection bias.
+6. **Train/test split:** a stratified split, so that both sets keep the same proportion of positive cases. The test set is held back until the final evaluation.
+7. **Preprocessing pipeline:** imputation, scaling (for Logistic Regression) and encoding of categorical variables are wrapped in a scikit-learn `Pipeline`, so they are learned from training data only.
+8. **Feature selection:** a simple, knowledge-driven selection from baseline variables. The same feature set is used for all three models so the comparison is fair.
+9. **Baseline models:** all three models are first trained **without** imbalance handling, to provide a reference point.
+10. **Class imbalance handling:** class weighting first; then, if justified, decision-threshold adjustment and resampling (SMOTE), always applied inside the cross-validation pipeline.
+11. **Light hyperparameter tuning:** small search spaces, evaluated with stratified cross-validation on the training set, to limit overfitting given the small number of positive cases.
+12. **Final evaluation:** each final model is evaluated **once** on the held-out test set.
+13. **Interpretation:** coefficients, feature importance and permutation importance are used to see which baseline factors drive the predictions.
+
+**Principles for avoiding data leakage**
+
+- Only baseline information is used as model input.
+- The data are split before any step that learns from them, such as imputation, scaling, resampling or feature selection.
+- Cross-validation and tuning use the training set only.
+- Decision thresholds, if adjusted, are chosen on cross-validation data, never on the test set.
+- The test set is used once, after all decisions have been fixed.
+
+## Models
+
+| Model | Why it is included |
+|---|---|
+| **Logistic Regression** | A transparent baseline. Each coefficient shows how a feature changes the odds of developing diabetes, which makes the model easy to interpret and explain. It requires scaled features and is sensitive to strongly correlated inputs. |
+| **Random Forest** | An ensemble of decision trees trained on random subsets of the data and features. It can capture non-linear relationships and interactions without feature scaling, and it is fairly robust to overfitting. |
+| **XGBoost** | A gradient boosting method that builds trees one after another, each correcting the errors of the previous ones. It often performs strongly on tabular data and has built-in support for weighting the minority class. |
+
+A **dummy classifier**, which predicts using only class frequencies, is also included as a lower bound, to show whether the models perform better than chance.
+
+## Evaluation
+
+Because only about 2% of eligible participants are positive, a model that predicts "no diabetes" for everyone would reach very high accuracy while detecting no cases. **Accuracy is therefore not used.** Models are evaluated with:
+
+| Metric | What it measures |
+|---|---|
+| **Precision** | Of the participants predicted to develop diabetes, the proportion who actually did |
+| **Recall (sensitivity)** | Of the participants who developed diabetes, the proportion the model identified |
+| **F1-score** | The harmonic mean of precision and recall |
+| **ROC-AUC** | How well the model ranks positive cases above negative cases across all thresholds (0.5 = random) |
+| **PR-AUC (average precision)** | Precision–recall performance across thresholds. It is more informative than ROC-AUC under heavy imbalance; a random model scores roughly the positive rate |
+| **Confusion matrix** | Counts of true positives, false positives, true negatives and false negatives |
+
+**Validation protocol**
+
+- Stratified k-fold cross-validation on the training set for model comparison, imbalance handling and tuning.
+- One final evaluation on the held-out test set.
+- Because the test set will contain relatively few positive cases, test results will carry noticeable uncertainty. A simple bootstrap estimate of this uncertainty is planned as an optional step.
+
+**Still to be decided** (recorded in the notebook's decision log):
+
+- the primary metric for selecting the best model (current proposal: PR-AUC, with recall as the key secondary metric);
+- the number of cross-validation folds (current proposal: 5);
+- whether, and by what rule, to adjust the decision threshold.
+
+## Workflow
+
+The notebook is organised into 18 sections, completed in order. Each major stage is reviewed by the team before the next begins.
+
+| Stage | Notebook sections |
+|---|---|
+| Setup and loading | 1. Setup · 2. Data loading |
+| Understanding the data | 3. Data understanding · 4. Five-year target construction |
+| Preparing the data | 5. Data cleaning · 6. Missing values · 7. Exploratory data analysis |
+| Modelling setup | 8. Train/test split · 9. Preprocessing pipeline · 10. Feature selection · 11. Evaluation framework |
+| Experiments | 12. Baseline models · 13. Class imbalance handling · 14. Hyperparameter tuning |
+| Final assessment | 15. Final test-set evaluation · 16. Model comparison · 17. Model interpretation |
+| Reporting | 18. Results, discussion, limitations and conclusion |
+
+**Planned experiments**
+
+1. Dummy classifier vs the three models without imbalance handling.
+2. Each model with class weighting vs without it.
+3. Optional: decision-threshold adjustment and SMOTE resampling, compared with class weighting.
+4. Tuned vs untuned versions of each model.
+5. Optional: models with and without the direct glucose markers (HbA1c and fasting glucose), to see how much non-glycaemic baseline factors contribute on their own.
+
+## Repository structure
+
+```
+type-2-diabetes-prediction/
+├── README.md                               Project overview (this file)
+└── Diabetes_5yr_Prediction_NAGALA.ipynb    Main project notebook (to be added)
+```
+
+The dataset is intentionally **not** included (see [Dataset](#dataset)). This structure will be updated as files are added.
+
+## Getting started
+
+**Requirements**
+
+- Python 3
+- Jupyter Notebook or JupyterLab
+- `pandas`, `numpy`, `matplotlib`, `seaborn`, `scikit-learn`, `xgboost`, `openpyxl` (for reading the Excel file)
+- Optional: `imbalanced-learn` (only if SMOTE is used)
+
+```bash
+pip install pandas numpy matplotlib seaborn scikit-learn xgboost openpyxl jupyter
+```
+
+**Running the notebook**
+
+1. Clone the repository.
+2. Obtain the data file through the project team (subject to the pending usage decision). Place it locally and set its path in the constants cell of Section 1. Do not commit it.
+3. Open `Diabetes_5yr_Prediction_NAGALA.ipynb` and run the sections in order.
+4. Before sharing changes, use **Kernel → Restart & Run All** to confirm the notebook runs from top to bottom.
+
+A fixed random seed (`RANDOM_STATE`) is used for all splits, models and cross-validation so results can be reproduced.
+
+## Team and collaboration
+
+The project is carried out by a team of three students. Team member names and final task assignments will be added once confirmed.
+
+The notebook proposes a division of work:
+
+| Role | Main responsibilities |
+|---|---|
+| Member A | Setup, data loading, data understanding, target construction, EDA, model comparison |
+| Member B | Data cleaning, missing values, train/test split, preprocessing, Logistic Regression, class imbalance handling |
+| Member C | EDA, feature selection, evaluation framework, Random Forest and XGBoost, tuning, final evaluation |
+| All | Review of critical steps; results, discussion, limitations and conclusion |
+
+**Working conventions**
+
+- Each notebook section has one owner and one reviewer.
+- Only one person edits the shared notebook at a time, to avoid overwriting changes.
+- Methodological decisions are recorded in the notebook's **Decision Log**, and edits in its **Change Log**.
+
+## Limitations
+
+- **Class imbalance:** the small number of positive cases limits model complexity and makes performance estimates, especially on the test set, less precise.
+- **Target definition:** the five-year label depends on the interpretation of follow-up duration described above. Diagnosis timing is also only as precise as the check-up schedule, so labels close to the five-year mark may be imperfect.
+- **Outcome definition:** the original study describes the outcome as type 2 diabetes. Its diagnostic criteria are based on blood glucose measures and self-report, which do not formally distinguish between types of diabetes.
+- **Selection bias:** excluding participants with short follow-up may make the analysed sample differ from the full cohort.
+- **Population:** participants come from a single Japanese health check-up centre and were free of diabetes, with fasting glucose below the original study's cut-off, at baseline. Results apply only to this population.
+- **Missing variables:** information such as family history, diet and medication use is not available.
+- **No external validation:** models are tested only on held-out data from the same cohort.
+- **Dataset availability:** the dataset has been retracted from its public repository, and its use in this project is pending confirmation.
+
+## Ethical considerations
+
+- The models are developed for academic purposes only and must not be used for diagnosis or clinical decisions.
+- Feature importance describes associations within the models, not causal effects.
+- The dataset is handled in line with the pending decision on its use and is not redistributed.
+
+## References
+
+1. Okamura T, Hashimoto Y, Hamaguchi M, Obora A, Kojima T, Fukui M. Ectopic fat obesity presents the greatest risk for incident type 2 diabetes: a population-based longitudinal study. *International Journal of Obesity*. 2019;43:139–148. https://doi.org/10.1038/s41366-018-0076-3
+2. Okamura T, et al. Data from: Ectopic fat obesity presents the greatest risk for incident type 2 diabetes: a population-based longitudinal study. Dryad. https://doi.org/10.5061/dryad.8q0p192 (retracted 15 November 2026).
