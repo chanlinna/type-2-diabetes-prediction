@@ -195,7 +195,7 @@ The notebook is organised into 18 sections, completed in order. Each major stage
 ```
 type-2-diabetes-prediction/
 ├── README.md                               Project overview (this file)
-└── Diabetes_5yr_Prediction_NAGALA.ipynb    Main project notebook (to be added)
+└── Diabetes_5yr_Prediction_NAGALA.ipynb    Main project notebook (implementation)
 ```
 
 The dataset is intentionally **not** included (see [Dataset](#dataset)). This structure will be updated as files are added.
