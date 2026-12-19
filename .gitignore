@@ -1,0 +1,15 @@
+# Dataset (retracted, do not commit)
+*.xlsx
+*.xls
+*.csv
+data/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Python
+__pycache__/
+.venv/
+
+# macOS
+.DS_Store
