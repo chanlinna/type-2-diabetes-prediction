@@ -1,10 +1,10 @@
 # Early Prediction of Type 2 Diabetes Using Machine Learning
 
-A university machine learning project that predicts whether Japanese adults will develop type 2 diabetes within five years, using only information collected at a baseline health check-up. Three classification models (Logistic Regression, Random Forest and XGBoost) are trained and compared, with particular attention to the severe class imbalance in the data.
+A university machine learning project that predicts whether adults in a Japanese health check-up cohort will develop type 2 diabetes within five years, using only information collected at a baseline health check-up. Three classification models (Logistic Regression, Random Forest and XGBoost) are trained and compared, with particular attention to the severe class imbalance in the data.
 
 > **Project status:** Planning complete; implementation not started. No results are reported yet.
 >
-> **⚠️ Dataset usage pending confirmation.** The NAGALA dataset was retracted from the Dryad repository on 15 November 2026 at the authors' request. Whether this project may continue using a previously downloaded copy is awaiting our teacher's decision. Until that decision is made, the dataset is **not** included in this repository and should not be redistributed. See [Dataset](#dataset).
+> **Dataset use approved by our lecturer for this coursework.** The NAGALA dataset was retracted from the Dryad repository on 15 November 2026 at the authors' request. We are using a copy downloaded before the retraction. The dataset is **not** included in this repository and must not be redistributed. See [Dataset](#dataset).
 
 ---
 
@@ -47,7 +47,7 @@ Predict whether a participant will develop type 2 diabetes (as defined in the or
 2. Assess how class imbalance affects each model, and whether simple imbalance-handling methods improve the detection of positive cases.
 3. Identify the baseline factors most strongly associated with five-year diabetes risk in the models, and check whether they are consistent with existing medical knowledge.
 
-**Scope.** Findings apply only to the Japanese population represented in the dataset. The project does not aim to generalise to other populations, and the resulting models are **not** diagnostic tools.
+**Scope.** Findings apply only to the **study population**: adults who attended the Murakami Memorial Hospital health check-up programme in Gifu, Japan, and who meet the original study's and this project's inclusion criteria. They do not apply to the general population of Japan or to other populations, and the resulting models are **not** diagnostic tools.
 
 ## Dataset
 
@@ -59,7 +59,7 @@ Predict whether a participant will develop type 2 diabetes (as defined in the or
 | Repository | Dryad, https://doi.org/10.5061/dryad.8q0p192 |
 | Format | One Excel file (`Data set Int J Obesity.xlsx`) |
 | Size (preliminary inspection) | 15,464 participants × 31 columns |
-| Usage status | **Pending confirmation** (see below) |
+| Usage status | **Approved by lecturer for this coursework**; not redistributed (see below) |
 
 **Variables.** The file contains one row per participant with:
 
@@ -80,11 +80,16 @@ Predict whether a participant will develop type 2 diabetes (as defined in the or
 - Some missing HDL values appear as zeros in the mmol/L column.
 - A small number of body measurements look physically implausible and need review.
 
-**Usage status.** The Dryad record states that the dataset was retracted at the authors' request, following the data-collecting institution's assessment that unrestricted public access should end to remain consistent with the research purpose described in the participants' consent materials. Our team downloaded the data before the retraction. Continued use for this coursework is awaiting our teacher's decision. Until then:
+**Usage status.** The Dryad record states that the dataset was retracted at the authors' request, following the data-collecting institution's assessment that unrestricted public access should end to remain consistent with the research purpose described in the participants' consent materials. Our team downloaded the data before the retraction. Our lecturer has approved its use for this coursework, with two cautions:
+
+- the data are likely to be imbalanced towards negative cases, so imbalance handling and imbalance-aware metrics are essential;
+- conclusions must refer to the study population, not to the general population of Japan (see the scope note under [Objectives](#objectives)).
+
+Because the dataset has been withdrawn from public access:
 
 - the data file is **not** committed to this repository;
 - the data must not be shared outside the project team;
-- this README will be updated once a decision is made.
+- the data are used only for this coursework.
 
 ## Defining the five-year outcome
 
@@ -216,7 +221,7 @@ pip install pandas numpy matplotlib seaborn scikit-learn xgboost openpyxl jupyte
 **Running the notebook**
 
 1. Clone the repository.
-2. Obtain the data file through the project team (subject to the pending usage decision). Place it locally and set its path in the constants cell of Section 1. Do not commit it.
+2. Obtain the data file through the project team. Place it locally and set its path in the constants cell of Section 1. Do not commit it.
 3. Open `Diabetes_5yr_Prediction_NAGALA.ipynb` and run the sections in order.
 4. Before sharing changes, use **Kernel → Restart & Run All** to confirm the notebook runs from top to bottom.
 
@@ -243,20 +248,20 @@ The notebook proposes a division of work:
 
 ## Limitations
 
-- **Class imbalance:** the small number of positive cases limits model complexity and makes performance estimates, especially on the test set, less precise.
+- **Class imbalance:** the data are dominated by negative cases, probably partly because people who attend regular health check-ups tend to be health-conscious. The small number of positive cases limits model complexity and makes performance estimates, especially on the test set, less precise.
 - **Target definition:** the five-year label depends on the interpretation of follow-up duration described above. Diagnosis timing is also only as precise as the check-up schedule, so labels close to the five-year mark may be imperfect.
 - **Outcome definition:** the original study describes the outcome as type 2 diabetes. Its diagnostic criteria are based on blood glucose measures and self-report, which do not formally distinguish between types of diabetes.
 - **Selection bias:** excluding participants with short follow-up may make the analysed sample differ from the full cohort.
-- **Population:** participants come from a single Japanese health check-up centre and were free of diabetes, with fasting glucose below the original study's cut-off, at baseline. Results apply only to this population.
+- **Population:** participants come from a single Japanese health check-up centre and were free of diabetes, with fasting glucose below the original study's cut-off, at baseline. Results apply only to this study population, not to the general population of Japan.
 - **Missing variables:** information such as family history, diet and medication use is not available.
 - **No external validation:** models are tested only on held-out data from the same cohort.
-- **Dataset availability:** the dataset has been retracted from its public repository, and its use in this project is pending confirmation.
+- **Dataset availability:** the dataset has been retracted from its public repository. We use it with our lecturer's permission, but others cannot obtain it to reproduce our results.
 
 ## Ethical considerations
 
 - The models are developed for academic purposes only and must not be used for diagnosis or clinical decisions.
 - Feature importance describes associations within the models, not causal effects.
-- The dataset is handled in line with the pending decision on its use and is not redistributed.
+- The dataset is used with our lecturer's permission, for this coursework only, and is not redistributed.
 
 ## References
 
