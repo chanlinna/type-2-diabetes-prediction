@@ -235,9 +235,9 @@ The notebook proposes a division of work:
 
 | Role | Main responsibilities |
 |---|---|
-| Member A | Setup, data loading, data understanding, target construction, EDA, model comparison |
-| Member B | Data cleaning, missing values, train/test split, preprocessing, Logistic Regression, class imbalance handling |
-| Member C | EDA, feature selection, evaluation framework, Random Forest and XGBoost, tuning, final evaluation |
+| In Chanaliza | Setup, data loading, data understanding, target construction, EDA, model comparison |
+| Sar Sovannita | Data cleaning, missing values, train/test split, preprocessing, Logistic Regression, class imbalance handling |
+| Chum Chanlinna | EDA, feature selection, evaluation framework, Random Forest and XGBoost, tuning, final evaluation |
 | All | Review of critical steps; results, discussion, limitations and conclusion |
 
 **Working conventions**
