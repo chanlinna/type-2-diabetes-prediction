@@ -167,25 +167,23 @@ Because only about 2% of eligible participants are positive, a model that predic
 - One final evaluation on the held-out test set.
 - Because the test set will contain relatively few positive cases, test results will carry noticeable uncertainty. A simple bootstrap estimate of this uncertainty is planned as an optional step.
 
-**Still to be decided** (recorded in the notebook's decision log):
+**Agreed evaluation decisions** (see the Decision Log in [PROJECT_LOG.md](PROJECT_LOG.md)):
 
-- the primary metric for selecting the best model (current proposal: PR-AUC, with recall as the key secondary metric);
-- the number of cross-validation folds (current proposal: 5);
-- whether, and by what rule, to adjust the decision threshold.
+- primary metric **PR-AUC**, with recall as the key secondary metric; precision, F1 and ROC-AUC are also reported (D7);
+- **5-fold** stratified cross-validation on the training set (D27);
+- decision threshold: the **F1-optimal** threshold, chosen from out-of-fold predictions on the training set; the default 0.5 and thresholds reaching 50%, 70% and 90% recall are also reported (D28, D29).
 
 ## Workflow
 
-The notebook is organised into 18 sections, completed in order. Each major stage is reviewed by the team before the next begins.
+The work is organised into 18 sections in five notebooks, completed in order. Each major stage is reviewed by the team before the next begins. Each notebook starts from files saved by the previous one, so it can be run on its own once the earlier notebooks have been run.
 
-| Stage | Notebook sections |
-|---|---|
-| Setup and loading | 1. Setup · 2. Data loading |
-| Understanding the data | 3. Data understanding · 4. Five-year target construction |
-| Preparing the data | 5. Data cleaning · 6. Missing values · 7. Exploratory data analysis |
-| Modelling setup | 8. Train/test split · 9. Preprocessing pipeline · 10. Feature selection · 11. Evaluation framework |
-| Experiments | 12. Baseline models · 13. Class imbalance handling · 14. Hyperparameter tuning |
-| Final assessment | 15. Final test-set evaluation · 16. Model comparison · 17. Model interpretation |
-| Reporting | 18. Results, discussion, limitations and conclusion |
+| Notebook | Sections | Reads | Saves |
+|---|---|---|---|
+| `01_data_preparation` | 1. Setup · 2. Data loading · 3. Data understanding · 4. Five-year target · 5. Data cleaning · 6. Missing values | raw Excel file | `data/cleaned/` |
+| `02_eda` | 7. Exploratory data analysis | `data/cleaned/` | – |
+| `03_split_and_features` | 8. Train/test split · 9. Preprocessing pipeline · 10. Feature selection | `data/cleaned/` | `data/split/` |
+| `04_modelling` | 11. Evaluation framework · 12. Baseline models · 13. Class imbalance handling · 14. Hyperparameter tuning · 15. Final test-set evaluation | `data/split/` | final models |
+| `05_interpretation_and_results` | 16. Model comparison · 17. Model interpretation · 18. Results, discussion, limitations and conclusion | `data/split/`, final models | – |
 
 **Planned experiments**
 
@@ -199,11 +197,23 @@ The notebook is organised into 18 sections, completed in order. Each major stage
 
 ```
 type-2-diabetes-prediction/
-├── README.md                               Project overview (this file)
-└── Diabetes_5yr_Prediction_NAGALA.ipynb    Main project notebook (implementation)
+├── README.md                     Project overview (this file)
+├── PROJECT_LOG.md                Working conventions, task assignment, Decision Log, Change Log
+├── notebooks/
+│   ├── 01_data_preparation.ipynb             Sections 1–6
+│   ├── 02_eda.ipynb                          Section 7
+│   ├── 03_split_and_features.ipynb           Sections 8–10
+│   ├── 04_modelling.ipynb                    Sections 11–15
+│   └── 05_interpretation_and_results.ipynb   Sections 16–18
+├── src/
+│   └── project_utils.py          Shared settings and functions used by the notebooks
+└── data/                         Local only, never committed (see .gitignore)
+    ├── Data set Int J Obesity.xlsx   raw data
+    ├── cleaned/                      saved by notebook 01
+    └── split/                        saved by notebook 03
 ```
 
-The dataset is intentionally **not** included (see [Dataset](#dataset)). This structure will be updated as files are added.
+The dataset is intentionally **not** included (see [Dataset](#dataset)).
 
 ## Getting started
 
@@ -218,12 +228,13 @@ The dataset is intentionally **not** included (see [Dataset](#dataset)). This st
 pip install pandas numpy matplotlib seaborn scikit-learn xgboost openpyxl jupyter
 ```
 
-**Running the notebook**
+**Running the notebooks**
 
 1. Clone the repository.
-2. Obtain the data file through the project team. Place it locally and set its path in the constants cell of Section 1. Do not commit it.
-3. Open `Diabetes_5yr_Prediction_NAGALA.ipynb` and run the sections in order.
-4. Before sharing changes, use **Kernel → Restart & Run All** to confirm the notebook runs from top to bottom.
+2. Obtain the data file through the project team and place it at `data/Data set Int J Obesity.xlsx` (the path is set in `src/project_utils.py`). Do not commit it.
+3. Run the notebooks in `notebooks/` **in order, 01 → 05**, the first time. Notebooks 01 and 03 save the files that the later notebooks read.
+4. After that, a notebook can be run on its own, as long as the notebooks before it have been run since their last change.
+5. Before sharing changes, use **Restart & Run All** to confirm the notebook runs from top to bottom.
 
 A fixed random seed (`RANDOM_STATE`) is used for all splits, models and cross-validation so results can be reproduced.
 
@@ -231,7 +242,7 @@ A fixed random seed (`RANDOM_STATE`) is used for all splits, models and cross-va
 
 The project is carried out by a team of three students. Team member names and final task assignments will be added once confirmed.
 
-The notebook proposes a division of work:
+The original division of work (the current assignment is in [PROJECT_LOG.md](PROJECT_LOG.md)):
 
 | Role | Main responsibilities |
 |---|---|
@@ -243,8 +254,9 @@ The notebook proposes a division of work:
 **Working conventions**
 
 - Each notebook section has one owner and one reviewer.
-- Only one person edits the shared notebook at a time, to avoid overwriting changes.
-- Methodological decisions are recorded in the notebook's **Decision Log**, and edits in its **Change Log**.
+- Only one person edits a notebook at a time, to avoid overwriting changes.
+- Settings and functions used by more than one notebook live in `src/project_utils.py`.
+- Task assignment, methodological decisions (**Decision Log**) and edits (**Change Log**) are recorded in [PROJECT_LOG.md](PROJECT_LOG.md).
 
 ## Limitations
 
