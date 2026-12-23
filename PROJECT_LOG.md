@@ -91,3 +91,4 @@
 | 2026-12-22 | Linna | all | Split the single notebook into five notebooks + `src/project_utils.py`; Decision Log moved to PROJECT_LOG.md (no change to methods or results) |
 | 2026-12-23 | Nita | 14 | Hyperparameter tuning (14.1–14.3); followed the D8 proposal (no class weights) |
 | 2026-12-23 | Nita | 15 | Final test-set evaluation (15.1–15.4) |
+| 2026-12-23 | Nita | 17 | Logistic Regression odds ratios (17.1) and permutation importance (17.3) |
