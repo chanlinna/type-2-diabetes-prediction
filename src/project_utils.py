@@ -14,6 +14,7 @@ Notebooks:
 """
 from pathlib import Path
 
+import joblib
 import numpy as np
 import pandas as pd
 import seaborn as sns
@@ -41,6 +42,7 @@ CLEAN_DIR = DATA_DIR / "cleaned"
 CLEAN_PATH = CLEAN_DIR / "nagala_cleaned.csv"               # saved in Section 6.5
 EXCLUDED_PATH = CLEAN_DIR / "nagala_excluded_cleaned.csv"   # saved in Section 6.5
 SPLIT_DIR = DATA_DIR / "split"                              # saved in Section 8.3
+RESULTS_PATH = DATA_DIR / "results" / "modelling_results.joblib"  # saved in Section 15.5
 
 
 def setup_notebook():
@@ -71,6 +73,20 @@ def load_split():
     y_train = pd.read_csv(SPLIT_DIR / "y_train.csv", index_col=0)[TARGET]
     y_test = pd.read_csv(SPLIT_DIR / "y_test.csv", index_col=0)[TARGET]
     return X_train, X_test, y_train, y_test
+
+
+def save_results(results):
+    """Save the modelling results and final fitted models from notebook 04 (Section 15.5)."""
+    RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(results, RESULTS_PATH)
+
+
+def load_results():
+    """Load the results saved in Section 15.5, for notebook 05."""
+    try:
+        return joblib.load(RESULTS_PATH)
+    except FileNotFoundError as error:
+        raise RuntimeError("Modelling results missing: run notebooks/04_modelling.ipynb first.") from error
 
 
 # =============================================================================
