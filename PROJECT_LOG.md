@@ -75,6 +75,7 @@
 | D30 | Baseline models use default settings (`max_iter=1000` for LR, `RANDOM_STATE` for trees); no imbalance handling | Agreed (Linna) | Reference point for Sections 13–14 | 2026-12-22 |
 | D31 | SMOTE not run | Proposed | Class weights do the same job without artificial cases; few positives per fold | `🔶` |
 | D32 | Tuning: small grids scored by CV PR-AUC; keep the default unless the gain is at least 0.01 | Proposed | Only 129 training positives | `🔶` |
+| D33 | SHAP not run | Proposed | Overall importance already covered by 17.1–17.3; extra library; few positives make individual explanations unstable | `🔶` |
 
 ## Change Log
 
@@ -92,3 +93,4 @@
 | 2026-12-23 | Nita | 14 | Hyperparameter tuning (14.1–14.3); followed the D8 proposal (no class weights) |
 | 2026-12-23 | Nita | 15 | Final test-set evaluation (15.1–15.4) |
 | 2026-12-23 | Nita | 17 | Logistic Regression odds ratios (17.1) and permutation importance (17.3) |
+| 2026-12-23 | Linna | 17 | Tree-model interpretation: built-in importance (17.2), permutation importance for RF and XGBoost (17.3), comparison of all three models (17.5); SHAP not run (17.4) |
