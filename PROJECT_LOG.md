@@ -74,14 +74,19 @@
 | D29 | Also report 0.5 and recall-target (50/70/90%) thresholds, chosen from training out-of-fold predictions; applied to the test set once in Section 15 for description only | Agreed (Member C) | Shows the trade-off between catching cases and false alarms | 2026-12-22 |
 | D30 | Baseline models use default settings (`max_iter=1000` for LR, `RANDOM_STATE` for trees); no imbalance handling | Agreed (Linna) | Reference point for Sections 13–14 | 2026-12-22 |
 | D31 | SMOTE not run | Proposed | Class weights do the same job without artificial cases; few positives per fold | `🔶` |
+| D32 | Tuning: small grids scored by CV PR-AUC; keep the default unless the gain is at least 0.01 | Proposed | Only 129 training positives | `🔶` |
 
 ## Change Log
 
 | Date | Member | Section(s) | Summary |
 |---|---|---|---|
 | `[date]` | `[name]` | | |
+| 2026-12-20 | Nita | 5, 6 | Data cleaning (5.1–5.5) and missing values analysis (6.1–6.4) |
+| 2026-12-20 | Nita | 8 | Stratified 80/20 train/test split, saved to `data/split/` (8.1–8.3) |
+| 2026-12-20 | Nita | 9 | Preprocessing pipelines for Logistic Regression and tree models (9.1–9.3) |
 | 2026-12-20 | Member C | 7 | Exploratory data analysis (7.0–7.7) |
 | 2026-12-22 | Member C | 9.2, 10 | Added optional `features` argument to `make_preprocessor`; feature selection (10.1–10.5) |
 | 2026-12-22 | Member C | 11 | Evaluation framework (11.1–11.5) |
 | 2026-12-22 | Linna | 12, 13 | Baseline models (12.1–12.5); class weights and threshold comparison (13.1–13.4) |
 | 2026-12-22 | Linna | all | Split the single notebook into five notebooks + `src/project_utils.py`; Decision Log moved to PROJECT_LOG.md (no change to methods or results) |
+| 2026-12-23 | Nita | 14 | Hyperparameter tuning (14.1–14.3); followed the D8 proposal (no class weights) |
