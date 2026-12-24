@@ -1,7 +1,7 @@
 """Local demo: predicted 5-year type 2 diabetes risk from one baseline check-up.
 
 Run notebooks 01, 03 and 04 first (they create data/split/ and data/results/), then:
-    python3 app/demo.py
+    python app/demo.py      (use python3 on macOS or Linux if python is not found)
 The app opens at http://127.0.0.1:7860 on this computer only. Do not host it or share
 a public link: the model was trained on data that must stay within the project team.
 """

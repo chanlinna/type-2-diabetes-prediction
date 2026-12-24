@@ -248,9 +248,10 @@ A small [Gradio](https://www.gradio.app/) page where you enter one baseline chec
 1. Run notebooks 01, 03 and 04 first (they create `data/split/` and `data/results/`).
 2. Install Gradio and start the app:
    ```bash
-   pip3 install gradio
-   python3 app/demo.py
+   pip install gradio
+   python app/demo.py
    ```
+   On macOS or Linux, use `pip3` and `python3` if `pip` or `python` is not found.
 3. Open http://127.0.0.1:7860 in your browser.
 
 The app runs **on your own computer only**. Do not host it online or use a public share link: the model was trained on data that must stay within the project team. It is a class demo, **not a medical tool**, and only applies to adults like the study population.
