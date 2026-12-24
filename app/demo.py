@@ -207,20 +207,16 @@ with gr.Blocks(title="5-year diabetes risk demo") as demo:
     with gr.Accordion("How accurate is this model?", open=False):
         gr.Markdown(
             f"We tested the model on **{len(y_test):,} people it had never seen**. "
-            f"Within 5 years, **{CASES}** of them developed diabetes.\n\n"
-            f"- The model flagged **{FLAGGED}** people as at risk.\n"
-            f"- **{FOUND}** of those {FLAGGED} really developed diabetes (*true positives*). "
-            f"The other {FLAGGED - FOUND} were false alarms (*false positives*).\n"
-            f"- It missed **{CASES - FOUND}** of the {CASES} people who developed diabetes (*false negatives*).\n\n"
-            "| Key word | Meaning | This model |\n|---|---|---|\n"
-            f"| **Recall** | Share of real future cases the model catches | {FOUND} ÷ {CASES} = **{FOUND / CASES:.0%}** "
-            f"(about 1 in {round(CASES / FOUND)}) |\n"
-            f"| **Precision** | Share of flagged people who really develop diabetes | {FOUND} ÷ {FLAGGED} = "
-            f"**{FOUND / FLAGGED:.0%}** (about 1 in {round(FLAGGED / FOUND)}) |\n"
-            f"| **Threshold** | Predicted risk at which a person is flagged | **{THRESHOLD:.1%}** |\n"
-            f"| **PR-AUC** | Overall ranking score, 0 to 1 (random guessing ≈ {CASES / len(y_test):.3f}) | "
-            f"**{TEST['PR-AUC']:.3f}** |\n\n"
-            f"Picking {FLAGGED} people at random would find only about {FLAGGED * CASES / len(y_test):.0f} case."
+            f"Within 5 years, {CASES} of them developed diabetes.\n\n"
+            f"- **Recall {FOUND / CASES:.0%}:** it caught {FOUND} of the {CASES} people who developed diabetes "
+            f"and missed {CASES - FOUND}.\n"
+            f"- **Precision {FOUND / FLAGGED:.0%}:** it flagged {FLAGGED} people, and {FOUND} of them really developed "
+            f"diabetes. The other {FLAGGED - FOUND} were false alarms.\n"
+            f"- **Threshold {THRESHOLD:.1%}:** a person is flagged when their predicted risk is at or above this.\n"
+            f"- **PR-AUC {TEST['PR-AUC']:.2f}:** how well the model ranks people from high to low risk, from 0 to 1. "
+            f"Random guessing scores about {CASES / len(y_test):.2f}.\n\n"
+            f"For comparison, picking {FLAGGED} people at random would find only about "
+            f"{FLAGGED * CASES / len(y_test):.0f} case."
         )
     boxes = {}
     with gr.Row():
