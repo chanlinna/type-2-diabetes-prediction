@@ -94,3 +94,4 @@
 | 2026-12-23 | Nita | 15 | Final test-set evaluation (15.1–15.4) |
 | 2026-12-23 | Nita | 17 | Logistic Regression odds ratios (17.1) and permutation importance (17.3) |
 | 2026-12-23 | Linna | 17 | Tree-model interpretation: built-in importance (17.2), permutation importance for RF and XGBoost (17.3), comparison of all three models (17.5); SHAP not run (17.4) |
+| 2026-12-24 | Linna | 18 | Results summary, discussion, limitations (incl. overfitting check), conclusion and future work (18.1–18.5) |
