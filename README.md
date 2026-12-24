@@ -207,10 +207,13 @@ type-2-diabetes-prediction/
 │   └── 05_interpretation_and_results.ipynb   Sections 16–18
 ├── src/
 │   └── project_utils.py          Shared settings and functions used by the notebooks
+├── app/
+│   └── demo.py                   Local Gradio demo of the main model (optional)
 └── data/                         Local only, never committed (see .gitignore)
     ├── Data set Int J Obesity.xlsx   raw data
     ├── cleaned/                      saved by notebook 01
-    └── split/                        saved by notebook 03
+    ├── split/                        saved by notebook 03
+    └── results/                      saved by notebook 04 (results and fitted models)
 ```
 
 The dataset is intentionally **not** included (see [Dataset](#dataset)).
@@ -237,6 +240,21 @@ pip install pandas numpy matplotlib seaborn scikit-learn xgboost openpyxl jupyte
 5. Before sharing changes, use **Restart & Run All** to confirm the notebook runs from top to bottom.
 
 A fixed random seed (`RANDOM_STATE`) is used for all splits, models and cross-validation so results can be reproduced.
+
+**Demo app (optional)**
+
+A small [Gradio](https://www.gradio.app/) page where you enter one baseline check-up and get the main model's predicted 5-year risk.
+
+1. Run notebooks 01, 03 and 04 first (they create `data/split/` and `data/results/`).
+2. Install Gradio and start the app:
+   ```bash
+   pip install gradio
+   python app/demo.py
+   ```
+   On macOS or Linux, use `pip3` and `python3` if `pip` or `python` is not found.
+3. Open http://127.0.0.1:7860 in your browser.
+
+The app runs **on your own computer only**. Do not host it online or use a public share link: the model was trained on data that must stay within the project team. It is a class demo, **not a medical tool**, and only applies to adults like the study population.
 
 ## Team and collaboration
 
