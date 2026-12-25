@@ -27,22 +27,19 @@ from sklearn.model_selection import StratifiedKFold, cross_val_predict, cross_va
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
 
-# =============================================================================
-# Settings and paths [Section 1]
-# =============================================================================
+
 RANDOM_STATE = 42
-FIVE_YEAR_DAYS = 1826  # five years of follow-up (Section 4)
+FIVE_YEAR_DAYS = 1826 
 TARGET = "diabetes_5yr"
 
-# Paths are built from the project folder, so they work from any notebook location.
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = PROJECT_ROOT / "data"
 RAW_DATA_PATH = DATA_DIR / "Data set Int J Obesity.xlsx"
 CLEAN_DIR = DATA_DIR / "cleaned"
-CLEAN_PATH = CLEAN_DIR / "nagala_cleaned.csv"               # saved in Section 6.5
-EXCLUDED_PATH = CLEAN_DIR / "nagala_excluded_cleaned.csv"   # saved in Section 6.5
-SPLIT_DIR = DATA_DIR / "split"                              # saved in Section 8.3
-RESULTS_PATH = DATA_DIR / "results" / "modelling_results.joblib"  # saved in Section 15.5
+CLEAN_PATH = CLEAN_DIR / "nagala_cleaned.csv"               
+EXCLUDED_PATH = CLEAN_DIR / "nagala_excluded_cleaned.csv"   
+SPLIT_DIR = DATA_DIR / "split"                            
+RESULTS_PATH = DATA_DIR / "results" / "modelling_results.joblib"  
 
 
 def setup_notebook():
@@ -52,9 +49,6 @@ def setup_notebook():
     sns.set_theme(style="whitegrid")
 
 
-# =============================================================================
-# Loading saved data
-# =============================================================================
 def load_cleaned():
     """Cleaned modelling data and cleaned excluded participants (saved in Section 6.5).
 
@@ -89,9 +83,6 @@ def load_results():
         raise RuntimeError("Modelling results missing: run notebooks/04_modelling.ipynb first.") from error
 
 
-# =============================================================================
-# Variable groups and labels [Section 7.0]
-# =============================================================================
 NUMERIC_LABELS = {
     "age": "Age (years)",
     "ethanol_g_wk": "Alcohol intake (g/week)",
@@ -109,7 +100,7 @@ NUMERIC_LABELS = {
     "sbp": "Systolic blood pressure (mmHg)",
     "dbp": "Diastolic blood pressure (mmHg)",
 }
-CATEGORY_NAMES = {  # column -> {code: name}
+CATEGORY_NAMES = {  
     "sex_male": {0: "Female", 1: "Male"},
     "fatty_liver": {0: "No", 1: "Yes"},
     "exercise": {0: "No", 1: "Yes"},
@@ -123,7 +114,7 @@ OUTCOME_COLORS = {0: "steelblue", 1: "darkorange"}
 NUMERIC_COLS = list(NUMERIC_LABELS)
 CATEGORICAL_COLS = list(CATEGORY_NAMES)
 
-STRONG_R = 0.7  # |Spearman r| at or above this = strongly related pair (D17)
+STRONG_R = 0.7  
 
 
 def smd_numeric(a, b):
@@ -144,9 +135,7 @@ def median_iqr(s):
     return f"{med:.1f} [{q1:.1f}–{q3:.1f}]"
 
 
-# =============================================================================
-# Preprocessing [Section 9] and final features [Section 10]
-# =============================================================================
+
 def get_column_groups(X_train):
     """Column groups for preprocessing. 'skewed' = |skewness| > 1 in the TRAINING set (Section 9.1)."""
     skew_train = X_train[NUMERIC_COLS].skew()
@@ -189,7 +178,7 @@ def make_preprocessor(for_logistic_regression, column_groups, features=None):
     ], verbose_feature_names_out=False).set_output(transform="pandas")
 
 
-REMOVED_FEATURES = {  # decided in Section 10.3 (D9, D24)
+REMOVED_FEATURES = { 
     "weight_kg": "Repeats BMI and waist (body size); highest VIF",
     "dbp": "Repeats systolic blood pressure (r ≈ 0.9)",
 }
@@ -200,9 +189,6 @@ def final_features(X):
     return [c for c in X.columns if c not in REMOVED_FEATURES]
 
 
-# =============================================================================
-# Evaluation framework [Section 11]
-# =============================================================================
 N_FOLDS = 5
 CV = StratifiedKFold(n_splits=N_FOLDS, shuffle=True, random_state=RANDOM_STATE)
 
@@ -271,9 +257,6 @@ def threshold_table(y_true, proba, thresholds):
         {name: metrics_at_threshold(y_true, proba, t) for name, t in thresholds.items()}, orient="index")
 
 
-# =============================================================================
-# Models [Section 12]
-# =============================================================================
 def make_model_pipeline(model, preprocessor):
     """Preprocessing + model, with a fresh copy of the preprocessing for every pipeline."""
     return Pipeline([("prep", clone(preprocessor)), ("model", model)])
