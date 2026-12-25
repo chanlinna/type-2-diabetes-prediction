@@ -6,6 +6,11 @@ A university machine learning project that predicts whether adults in a Japanese
 >
 > **Dataset use approved by our lecturer for this coursework.** The NAGALA dataset was retracted from the Dryad repository on 15 November 2026 at the authors' request. We are using a copy downloaded before the retraction. The dataset is **not** included in this repository and must not be redistributed. See [Dataset](#dataset).
 
+> **Presentation video and trained model:** [Google Drive folder](https://drive.google.com/drive/folders/16kiUEuFYWvE0RHyyQ2dGCc_NmeOfpeD9?usp=share_link)
+>
+> - **Presentation video** of the project
+> - **Trained model** (`modelling_results.joblib`): the three fitted pipelines, their thresholds and the saved results from notebook 04. To use it without retraining, put it in `data/results/` (notebook 05 and the demo load it from there). It needs the same library versions (scikit-learn 1.10.0, XGBoost 3.4.1).
+
 ---
 
 ## Table of contents
